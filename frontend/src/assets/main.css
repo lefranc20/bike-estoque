@@ -527,17 +527,12 @@
   }
 }
 
-.route-fade-enter-active,
-.route-fade-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+.dashboard-layout .dashboard-page {
+  padding-inline: clamp(12px, 3vw, 56px);
 }
 
-.route-fade-enter-from,
-.route-fade-leave-to {
-  @apply opacity-0;
-  /* mantido como propriedade normal (não translate-y-*): a utilitária de translate
-     do Tailwind anima via "translate", mas a transição acima escuta "transform". */
-  transform: translateY(10px);
+@media (max-width: 900px) {
+  .dashboard-layout .dashboard-page { padding-top: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
