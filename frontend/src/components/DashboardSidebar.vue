@@ -1,6 +1,13 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+
+// Ícones da interface
+import { Bike, PanelLeft, Ellipsis, LogOut, Sun, Moon } from '@lucide/vue'
+
+// Ícones de navegação
+import { LayoutDashboard, Package, ArrowRightLeft, ChartColumn } from '@lucide/vue'
+
 import { useAuthStore } from '../stores/auth'
 import { useTemaStore } from '../stores/tema'
 
@@ -8,110 +15,194 @@ const auth = useAuthStore()
 const tema = useTemaStore()
 const router = useRouter()
 
-const tituloTema = computed(() => tema.tema === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro')
+const botaoConta = ref(null)
 
 const links = [
-  { to: '/', nome: 'Dashboard', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
-  { to: '/produtos', nome: 'Produtos', icon: 'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5' },
-  { to: '/movimentacoes', nome: 'Movimentações', icon: 'M3 7h18l-5-5 M21 17H3l5 5' },
-  { to: '/relatorios', nome: 'Relatórios', icon: 'M4 3v18h17 M9 16v-5 M14 16V5 M19 16V9' }
+  { to: '/', nome: 'Dashboard', icon: LayoutDashboard },
+  { to: '/produtos', nome: 'Produtos', icon: Package },
+  { to: '/movimentacoes', nome: 'Movimentações', icon: ArrowRightLeft },
+  { to: '/relatorios', nome: 'Relatórios', icon: ChartColumn }
 ]
 
 async function sair() {
   await auth.logout()
   router.push('/login')
 }
+
+const telaPequena = window.matchMedia('(max-width: 900px)')
+const recolhida = ref(telaPequena.matches)
+const contaAberta = ref(false)
+const nome = computed(() => auth.user?.name || auth.user?.username || 'Usuário')
+const rotulo = computed(() => recolhida.value ? 'Expandir menu' : 'Recolher menu')
+
+function fechar() {
+  contaAberta.value = false
+  if (telaPequena.matches) recolhida.value = true
+}
+
+function ajustarTela() {
+  recolhida.value = telaPequena.matches
+  contaAberta.value = false
+}
+
+telaPequena.addEventListener('change', ajustarTela)
+onUnmounted(() => telaPequena.removeEventListener('change', ajustarTela))
 </script>
 
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar" :class="{ recolhida }" @keydown.esc="fechar"
+    @focusout="!$event.currentTarget.contains($event.relatedTarget) && fechar()">
     <div class="brand">
-      <svg viewBox="0 0 32 24" aria-hidden="true">
-        <circle cx="6" cy="16" r="5"/><circle cx="26" cy="16" r="5"/>
-        <path d="M6 16l6-10 5 10H6m11 0 6-10H12m-3-3h4m-2 0 1 3m14 10L22 2h-4"/>
-      </svg>
-      <span>Bike Estoque</span>
+      <Bike v-if="!recolhida" aria-hidden="true" />
+      <span v-if="!recolhida">Bike Estoque</span>
+      <button :aria-label="rotulo" :title="rotulo" :aria-expanded="!recolhida"
+        @click="recolhida = !recolhida; contaAberta = false">
+        <PanelLeft aria-hidden="true" />
+      </button>
     </div>
-    <nav class="dashboard-actions" aria-label="Navegação principal">
+    <nav aria-label="Navegação principal">
       <RouterLink v-for="link in links" :key="link.to" :to="link.to"
-        :aria-label="link.nome" :title="link.nome">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="link.icon" /></svg>
-        <span>{{ link.nome }}</span>
+        :aria-label="link.nome" :title="link.nome" @click="fechar">
+        <component :is="link.icon" aria-hidden="true" />
+        <span v-if="!recolhida">{{ link.nome }}</span>
       </RouterLink>
     </nav>
-    <div class="actions">
-      <button
-        class="w-11 h-11 p-0
-          rounded-full bg-[var(--cor-chip-fundo)] border border-[color:var(--cor-borda-forte)]
-          text-[color:var(--cor-texto)] text-[1.2rem] cursor-pointer transition-all duration-200
-          hover:bg-[rgba(59,130,246,0.12)] hover:border-[rgba(96,165,250,0.35)] hover:-translate-y-px"
-        type="button"
-        :aria-label="tituloTema"
-        :title="tituloTema"
-        @click="tema.alternar()"
-      >
-        {{ tema.tema === 'dark' ? '☀️' : '🌙' }}
+    <footer @focusout="!$event.currentTarget.contains($event.relatedTarget) && (contaAberta = false)">
+      <button ref="botaoConta" aria-label="Opções da conta" :title="nome" :aria-expanded="contaAberta"
+        @click="recolhida = false; contaAberta = !contaAberta">
+        <span class="avatar">{{ nome.charAt(0).toUpperCase() }}</span>
+        <template v-if="!recolhida">
+          <span class="nome">{{ nome }}</span>
+          <Ellipsis aria-hidden="true" />
+        </template>
       </button>
-      <button
-        class="px-[1.2rem] py-[0.8rem] rounded-full bg-[rgba(239,68,68,0.12)]
-          border border-[rgba(248,113,113,0.4)] text-[color:var(--cor-erro-texto)] font-[inherit]
-          text-[0.9375rem] leading-6 font-semibold cursor-pointer transition-all duration-200
-          hover:bg-[rgba(239,68,68,0.22)] hover:border-[rgba(248,113,113,0.6)]"
-        type="button"
-        aria-label="Sair" title="Sair"
-        @click="sair"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H4v18h6 M9 12h12l-5-5 M21 12l-5 5"/></svg>
-        <span>Sair</span>
-      </button>
-    </div>
+      <div v-if="contaAberta" class="opcoes" @keydown.esc.stop="contaAberta = false; botaoConta.focus()">
+        <button role="switch" :aria-checked="tema.tema === 'dark'" @click="tema.alternar()">
+          <Moon v-if="tema.tema === 'dark'" aria-hidden="true" />
+          <Sun v-else aria-hidden="true" />
+          Tema escuro
+          <span class="interruptor" aria-hidden="true"></span>
+        </button>
+        <button @click="sair"><LogOut aria-hidden="true" /> Sair</button>
+      </div>
+    </footer>
   </aside>
 </template>
 
 <style scoped>
-@reference 'tailwindcss';
-
-.dashboard-actions a {
-  @apply inline-flex items-center gap-3 px-[1.2rem] py-[0.8rem] rounded-full
-    bg-[var(--cor-chip-fundo)] border border-[color:var(--cor-borda-forte)] text-[color:var(--cor-texto)]
-    no-underline font-semibold transition-colors duration-200;
-}
-
-.dashboard-actions a:hover {
-  @apply bg-[rgba(59,130,246,0.12)] border-[rgba(96,165,250,0.35)];
-}
-
-.dashboard-actions a.router-link-exact-active {
-  @apply bg-[rgba(37,99,235,0.24)] border-[rgba(96,165,250,0.5)] text-[color:var(--cor-link)];
-}
-
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 5;
   height: 100dvh;
-  overflow-y: auto;
+  width: 215px;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding: 3.6rem 1rem 1.5rem;
-  background: var(--cor-painel-gradiente);
+  padding: 10px 12px;
+  background: var(--cor-fundo-alt);
   border-right: 1px solid var(--cor-borda);
+  color: var(--cor-texto-medio);
+  font-size: 14px;
 }
-.brand, .actions, .actions button {
+.brand, a, button {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: .75rem;
+  gap: 10px;
 }
-.brand { font-size: 1.2rem; font-weight: 700; color: var(--cor-texto-forte); }
-svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.brand svg { width: 32px; height: 28px; color: var(--cor-acento-azul); }
-.dashboard-actions { display: grid; gap: .85rem; }
-.actions { margin-top: auto; border-top: 1px solid var(--cor-borda); padding-top: 1.25rem; }
-@media (max-width: 1200px) {
-  .sidebar { padding: 1.5rem 0; gap: 1.5rem; align-items: center; }
-  .sidebar span { display: none; }
-  .actions { flex-direction: column; }
-  .dashboard-actions a, .actions button { width: 44px; height: 44px; padding: 0; justify-content: center; }
+.brand {
+  border-bottom: 1px solid var(--cor-borda);
+  padding: 0 0 10px 8px;
+  margin-bottom: 17px;
+  color: var(--cor-texto-forte);
+}
+.brand span, a.router-link-exact-active span { font-weight: 600; }
+svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--cor-texto-fraco);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.brand > svg { width: 23px; height: 21px; }
+.brand > svg, .router-link-exact-active svg { color: var(--cor-link); }
+a, button {
+  width: 100%;
+  min-height: 40px;
+  background: transparent;
+  color: inherit;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.brand button { margin-left: auto; width: 36px; }
+a:hover, button:hover { background: var(--cor-chip-fundo); transform: none; color: var(--cor-texto-forte); }
+footer { position: relative; }
+footer > button {
+  outline: 1px solid var(--cor-borda-forte);
+  outline-offset: -1px;
+}
+footer > button:hover,
+footer > button[aria-expanded="true"] {
+  outline-color: var(--cor-link);
+}
+footer > button:focus-visible {
+  outline: 2px solid var(--cor-link);
+  outline-offset: 2px;
+}
+.opcoes {
+  background: var(--cor-fundo-alt);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px var(--sombra-painel-forte);
+}
+.opcoes {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 20px);
+  width: 204px;
+  padding: 5px;
+}
+@media (max-width: 440px) {
+  .opcoes { left: 0; bottom: calc(100% + 6px); width: 100%; }
+}
+@media (max-height: 380px) {
+  .sidebar { overflow-y: auto; }
+  .opcoes { position: fixed; left: min(222px, calc(100vw - 214px)); bottom: 10px; width: 204px; }
+}
+.interruptor {
+  margin-left: auto;
+  width: 32px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--cor-texto-fraco);
+}
+.interruptor::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cor-fundo-alt);
+}
+[aria-checked="true"] .interruptor { background: var(--cor-link); }
+[aria-checked="true"] .interruptor::before { transform: translateX(14px); }
+a.router-link-exact-active, .avatar {
+  background: light-dark(#e2e8f0, #1e293b);
+  color-scheme: var(--esquema-cor);
+  color: var(--cor-texto-forte);
+}
+footer { margin-top: auto; border-top: 1px solid var(--cor-borda); padding-top: 10px; }
+.avatar { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; font-size: 12px; }
+.nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: auto; }
+.recolhida { width: 64px; padding-inline: 9px; }
+.recolhida :is(a, button, .brand) { padding-inline: 0; justify-content: center; }
+.recolhida .brand button { margin: 0; width: 100%; }
+@media (pointer: coarse) {
+  a, button { min-height: 44px; }
 }
 </style>
