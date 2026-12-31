@@ -103,7 +103,7 @@ onMounted(async () => {
       sucessoVisivel.value = false
     }, 5000)
   } catch (e) {
-    erro.value = 'Não foi possível conectar com o backend'
+    erro.value = 'Não foi possível resgatar os dados. Por favor, tente novamente mais tarde.'
     console.error(e)
   } finally {
     carregando.value = false
