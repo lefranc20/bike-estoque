@@ -103,7 +103,7 @@ onMounted(async () => {
       sucessoVisivel.value = false
     }, 5000)
   } catch (e) {
-    erro.value = 'Não foi possível conectar com o backend'
+    erro.value = 'Não foi possível resgatar os dados. Por favor, tente novamente mais tarde.'
     console.error(e)
   } finally {
     carregando.value = false
@@ -113,10 +113,7 @@ onMounted(async () => {
 
 <template>
   <div
-    class="w-[min(100%,1500px)] max-w-[1500px] mx-auto pt-[72px] px-[64px] pb-[48px]
-      text-[color:var(--cor-texto)] box-border
-      max-[900px]:pt-[40px] max-[900px]:px-[24px] max-[900px]:pb-[32px]
-      max-[620px]:pt-[28px] max-[620px]:px-[16px] max-[620px]:pb-[24px]"
+    class="dashboard-page"
     @mousemove="onMouseMove"
     @mouseleave="onMouseLeave"
   >
@@ -389,6 +386,34 @@ onMounted(async () => {
 
 .movement-chart-panel {
   margin-bottom: 1.6rem;
+}
+
+.movement-chart-panel:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 901px) {
+  .dashboard-hero,
+  .dashboard-grid {
+    margin-bottom: var(--espaco-painel);
+  }
+
+  .dashboard-hero,
+  .dashboard-card {
+    padding: var(--espaco-painel) clamp(18px, 2vw, 32px);
+  }
+
+  .dashboard-hero .card-value {
+    line-height: 1.15;
+  }
+
+  .dashboard-grid {
+    gap: var(--espaco-painel);
+  }
+
+  .dashboard-card .button-secondary {
+    margin-top: 0.75rem;
+  }
 }
 
 .movement-chart-header {

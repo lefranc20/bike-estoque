@@ -72,7 +72,10 @@
 }
 
 .dashboard-page {
-  @apply w-[min(100%,1500px)] mx-auto pt-[58px] pb-[58px] px-[80px] min-h-screen
+  --espaco-painel: clamp(14px, 2dvh, 28px);
+  padding-block: clamp(20px, 3dvh, 48px);
+  padding-inline: clamp(28px, 4vw, 64px);
+  @apply w-[min(100%,1500px)] mx-auto min-h-screen
     bg-[var(--cor-fundo)] text-[color:var(--cor-texto)] box-border;
 }
 
@@ -83,14 +86,6 @@
 
 .status-error {
   @apply text-[color:var(--cor-erro-texto)] text-[1rem] m-0;
-}
-
-.page-view {
-  @apply py-[72px] px-[96px] min-h-screen text-[color:var(--cor-texto)] bg-[var(--cor-fundo)];
-}
-
-.dashboard-page.page-view {
-  @apply w-[min(100%,1500px)] max-w-[1500px] mx-auto pt-[72px] px-[64px] pb-[48px] box-border;
 }
 
 .page-view .page-header,
@@ -486,21 +481,13 @@
 }
 
 @media (max-width: 900px) {
-  .page-view {
-    @apply py-[40px] px-[24px];
-  }
-
-  .dashboard-page.page-view {
+  .dashboard-page {
     @apply pt-[40px] px-[24px] pb-[32px];
   }
 }
 
 @media (max-width: 600px) {
-  .page-view {
-    @apply py-[28px] px-[16px];
-  }
-
-  .dashboard-page.page-view {
+  .dashboard-page {
     @apply pt-[28px] px-[16px] pb-[24px];
   }
 
@@ -525,19 +512,6 @@
   .table-card td {
     @apply py-[10px] px-[12px];
   }
-}
-
-.route-fade-enter-active,
-.route-fade-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.route-fade-enter-from,
-.route-fade-leave-to {
-  @apply opacity-0;
-  /* mantido como propriedade normal (não translate-y-*): a utilitária de translate
-     do Tailwind anima via "translate", mas a transição acima escuta "transform". */
-  transform: translateY(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {

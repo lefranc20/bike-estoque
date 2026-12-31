@@ -67,7 +67,7 @@ async function carregarDados() {
     totalPaginasProdutos.value = resProdutos.data.last_page
     totalProdutosCount.value = resProdutos.data.total
   } catch (e) {
-    erro.value = 'Erro ao carregar dados'
+    erro.value = 'Não foi possível resgatar os dados. Por favor, tente novamente mais tarde.'
     console.error(e)
   } finally {
     carregando.value = false

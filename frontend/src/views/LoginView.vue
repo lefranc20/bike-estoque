@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { Bike, ChevronDown, ChevronUp, Eye, EyeOff, Lock, Moon, Sun, User } from '@lucide/vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useTemaStore } from '../stores/tema'
@@ -20,25 +21,7 @@ const usuariosDeTeste = [
   { papel: 'Padrão', usuario: 'padrao', senha: 'padrao123' }
 ]
 
-const mouseX = ref(0.5)
-const mouseY = ref(0.5)
-
-function onMouseMove(evento) {
-  const rect = evento.currentTarget.getBoundingClientRect()
-  mouseX.value = (evento.clientX - rect.left) / rect.width
-  mouseY.value = (evento.clientY - rect.top) / rect.height
-}
-
-function onMouseLeave() {
-  mouseX.value = 0.5
-  mouseY.value = 0.5
-}
-
-function parallax(profundidade) {
-  const dx = (mouseX.value - 0.5) * 36 * profundidade
-  const dy = (mouseY.value - 0.5) * 36 * profundidade
-  return { transform: `translate(${dx}px, ${dy}px)` }
-}
+const mostrarSenha = ref(false)
 
 async function entrar() {
   erro.value = null
@@ -68,26 +51,17 @@ async function entrar() {
       :title="tema.tema === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'"
       @click="tema.alternar()"
     >
-      {{ tema.tema === 'dark' ? '☀️' : '🌙' }}
+      <Sun v-if="tema.tema === 'dark'" :size="19" aria-hidden="true" />
+      <Moon v-else :size="19" aria-hidden="true" />
     </button>
     <div
-      class="w-[min(100%,920px)] grid grid-cols-2 rounded-3xl overflow-hidden
+      class="w-[min(100%,920px)] grid grid-cols-2 rounded-[18px] overflow-hidden
         shadow-[0_22px_48px_var(--sombra-painel)] border border-[color:var(--cor-borda)]
         max-[860px]:grid-cols-1"
     >
-      <div class="login-visual" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
-        <div class="blob-wrap" :style="parallax(0.6)">
-          <div class="blob blob-a"></div>
-        </div>
-        <div class="blob-wrap" :style="parallax(1)">
-          <div class="blob blob-b"></div>
-        </div>
-        <div class="blob-wrap" :style="parallax(1.5)">
-          <div class="blob blob-c"></div>
-        </div>
-
+      <div class="login-visual">
         <div class="login-visual-content">
-          <span class="login-visual-emoji">🚲</span>
+          <Bike class="login-logo" :size="52" :stroke-width="1.6" aria-hidden="true" />
           <h1 class="login-visual-title">Bike Estoque</h1>
           <p class="login-visual-subtitle">
             Controle de produtos, categorias e movimentações de estoque num só lugar.
@@ -96,23 +70,23 @@ async function entrar() {
       </div>
 
       <form
-        class="bg-[var(--cor-painel)] px-10 py-11 flex flex-col justify-center"
+        class="bg-[var(--cor-painel)] min-w-0 p-10 max-[520px]:p-5 flex flex-col justify-center"
         @submit.prevent="entrar"
       >
         <button
           class="login-badge"
           type="button"
           :aria-expanded="mostrarInfoTeste"
-          @click.stop="mostrarInfoTeste = !mostrarInfoTeste"
+          popovertarget="usuarios-teste"
         >
-          AVISO: Versão de testes — {{ mostrarInfoTeste ? 'ocultar usuários' : 'ver usuários' }} {{ mostrarInfoTeste ? '▲' : '▼' }}
+          Versão de testes · {{ mostrarInfoTeste ? 'Ocultar usuários' : 'Ver usuários' }}
+          <ChevronUp v-if="mostrarInfoTeste" :size="16" aria-hidden="true" />
+          <ChevronDown v-else :size="16" aria-hidden="true" />
         </button>
 
-        <div v-if="mostrarInfoTeste" class="login-info-box">
-          <p>
-            Esta é uma versão de testes do Bike Estoque. Os dados cadastrados aqui podem ser apagados
-            a qualquer momento.
-          </p>
+        <div id="usuarios-teste" popover="auto" class="login-info-box"
+          @toggle="mostrarInfoTeste = $event.newState === 'open'">
+          <p>Nota: estes são usuários para testes que podem ser apagados a qualquer momento.</p>
           <table class="login-info-table">
             <thead>
               <tr>
@@ -134,16 +108,28 @@ async function entrar() {
         <h2 class="login-title">Entrar</h2>
         <p class="login-subtitle">Acesse sua conta para continuar.</p>
 
-        <div v-if="erro" class="status-inline error">{{ erro }}</div>
+        <div v-if="erro" role="alert" class="status-inline error">{{ erro }}</div>
 
         <div class="form-field">
           <label for="login-username">Usuário</label>
-          <input id="login-username" v-model="username" type="text" autocomplete="username" required />
+          <div class="login-input">
+            <User :size="18" aria-hidden="true" />
+            <input id="login-username" v-model="username" type="text" autocomplete="username" required />
+          </div>
         </div>
 
         <div class="form-field">
           <label for="login-password">Senha</label>
-          <input id="login-password" v-model="password" type="password" autocomplete="current-password" required />
+          <div class="login-input">
+            <Lock :size="18" aria-hidden="true" />
+            <input id="login-password" v-model="password" :type="mostrarSenha ? 'text' : 'password'"
+              autocomplete="current-password" required />
+            <button type="button" class="login-senha-toggle" :aria-label="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'"
+              @click="mostrarSenha = !mostrarSenha">
+              <EyeOff v-if="mostrarSenha" :size="18" aria-hidden="true" />
+              <Eye v-else :size="18" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <button class="button-primary login-button" type="submit" :disabled="carregando">
@@ -157,12 +143,12 @@ async function entrar() {
 <style scoped>
 .login-page {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--cor-fundo);
-  padding: 24px;
+  padding: 80px 16px;
 }
 
 .login-tema-toggle {
@@ -176,7 +162,7 @@ async function entrar() {
   height: 44px;
   min-width: 0;
   padding: 0;
-  border-radius: 999px;
+  border-radius: 9px;
   background: var(--cor-chip-fundo);
   border: 1px solid var(--cor-borda-forte);
   color: var(--cor-texto);
@@ -195,64 +181,14 @@ async function entrar() {
   position: relative;
   overflow: hidden;
   min-height: 460px;
-  background: linear-gradient(165deg, #0d1c36 0%, #08111f 65%);
+  background:
+    radial-gradient(ellipse at top left, #1b3967, transparent 72%),
+    radial-gradient(ellipse at bottom right, #10314b, transparent 65%),
+    #0b1629;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: default;
-}
-
-.blob-wrap {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transition: transform 0.35s ease-out;
-}
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.55;
-  animation: float ease-in-out infinite;
-}
-
-.blob-a {
-  width: 280px;
-  height: 280px;
-  top: -60px;
-  left: -50px;
-  background: #3b82f6;
-  animation-duration: 10s;
-}
-
-.blob-b {
-  width: 240px;
-  height: 240px;
-  bottom: -50px;
-  right: -40px;
-  background: #0ea5e9;
-  animation-duration: 12s;
-  animation-delay: -4s;
-}
-
-.blob-c {
-  width: 200px;
-  height: 200px;
-  top: 42%;
-  left: 32%;
-  background: #22d3ee;
-  animation-duration: 14s;
-  animation-delay: -7s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(18px, -14px) scale(1.08);
-  }
 }
 
 .login-visual-content {
@@ -262,10 +198,9 @@ async function entrar() {
   padding: 2.5rem;
 }
 
-.login-visual-emoji {
-  display: inline-block;
-  font-size: 2.75rem;
-  margin-bottom: 0.75rem;
+.login-logo {
+  margin: 0 auto 12px;
+  color: #93c5fd;
 }
 
 .login-visual-title {
@@ -283,35 +218,49 @@ async function entrar() {
 }
 
 .login-badge {
+  anchor-name: --usuarios-teste;
   align-self: flex-start;
   display: inline-flex;
-  margin-bottom: 1rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fbbf24;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 6px 0;
+  background: transparent;
+  color: var(--cor-link);
+  font-size: 0.8125rem;
   cursor: pointer;
 }
 
 .login-badge:hover {
-  background: rgba(245, 158, 11, 0.22);
+  text-decoration: underline;
+  transform: none;
+}
+.login-info-box {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(340px, 100vw - 32px);
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--cor-fundo-alt);
+  border: 1px solid var(--cor-borda-forte);
+  box-shadow: 0 10px 28px var(--sombra-painel-forte);
 }
 
-.login-info-box {
-  margin-bottom: 1.5rem;
-  padding: 1rem 1.1rem;
-  border-radius: 14px;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+@supports (top: anchor(bottom)) {
+  .login-info-box {
+    position-anchor: --usuarios-teste;
+    inset: calc(anchor(bottom) + 4px) auto auto clamp(16px, anchor(left), 100vw - 356px);
+    margin: 0;
+    position-try-fallbacks: flip-block;
+  }
 }
 
 .login-info-box p {
-  margin: 0 0 0.8rem;
+  margin: 0 0 6px;
   color: var(--cor-texto-medio);
   font-size: 0.85rem;
   line-height: 1.5;
@@ -326,7 +275,7 @@ async function entrar() {
 .login-info-table th,
 .login-info-table td {
   text-align: left;
-  padding: 0.35rem 0.5rem;
+  padding: 4px 6px;
   color: var(--cor-texto);
 }
 
@@ -342,7 +291,9 @@ async function entrar() {
 .login-title {
   margin: 0 0 0.4rem;
   color: var(--cor-texto-forte);
-  font-size: 1.6rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .login-subtitle {
@@ -350,14 +301,50 @@ async function entrar() {
   color: var(--cor-texto-fraco);
 }
 
+.form-field + .form-field { margin-top: 16px; }
+.login-input { position: relative; }
+.login-input > svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cor-texto-fraco);
+  pointer-events: none;
+}
+.login-input input {
+  padding-left: 42px;
+  border-radius: 9px;
+  font-size: 1rem;
+}
+#login-password { padding-right: 48px; }
+.login-senha-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--cor-texto-fraco);
+  cursor: pointer;
+}
+.login-senha-toggle:hover { color: var(--cor-link); }
 .login-button {
   width: 100%;
-  margin-top: 0.5rem;
+  margin-top: 24px;
+  border-radius: 9px;
 }
 
 @media (max-width: 860px) {
-  .login-visual {
-    min-height: 220px;
-  }
+  .login-page { padding-bottom: 24px; }
+  .login-visual { min-height: auto; }
+  .login-visual-content { padding: 20px; }
+  .login-logo { width: 36px; height: 36px; margin-bottom: 4px; }
+  .login-visual-title { font-size: 1.4rem; margin: 0; }
+  .login-visual-subtitle { display: none; }
+  .login-info-table :is(th, td) { padding-inline: 3px; }
 }
 </style>
