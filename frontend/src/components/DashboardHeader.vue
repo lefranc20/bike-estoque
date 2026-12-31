@@ -20,7 +20,7 @@ defineProps({
 </script>
 
 <template>
-  <header class="max-w-[720px] mb-10">
+  <header class="max-w-[900px] mb-[var(--espaco-painel)]">
     <p class="inline-flex items-center gap-[0.6rem] mb-[0.8rem] text-[0.72rem] tracking-[0.08em] uppercase text-[color:var(--cor-link)] opacity-90">
       <span>{{ eyebrow }}</span>
       <span class="opacity-50">•</span>
@@ -34,7 +34,7 @@ defineProps({
     <h1 class="font-bold text-[clamp(2.3rem,3vw,3rem)] text-[color:var(--cor-texto-forte)] leading-[1.1]">
       {{ title }}
     </h1>
-    <p class="mt-[0.8rem] text-[color:var(--cor-texto-medio)] text-[1.05rem] leading-[1.7] max-w-[720px]">
+    <p class="mt-[0.8rem] text-[color:var(--cor-texto-medio)] text-[1.05rem] leading-[1.7]">
       {{ subtitle }}
     </p>
   </header>
